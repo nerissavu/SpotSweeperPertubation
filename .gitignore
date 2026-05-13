@@ -1,0 +1,65 @@
+# ============================================================
+# Raw data (downloaded / regenerable from GEO)
+# ============================================================
+data/raw/
+*.tar
+*.tar.gz
+
+# ============================================================
+# Processed data and pipeline outputs (regenerable from code)
+# ============================================================
+data/processed/*
+!data/processed/README.md
+*.h5ad
+*.rds
+*_with_artifacts_hdf5/
+visiumHD_extracted*/
+visium_extracted/
+HCCdataset/clean_h5ad/
+HCCdataset/qc_pdfs/
+HCCdataset/simulated_dryspot_output/
+
+# ============================================================
+# Result figures / tables (regenerable from notebooks/scripts)
+# ============================================================
+results/
+*.pdf
+*.png
+HCC*_artifacts.csv
+HCC*_full_metadata.csv
+
+# ============================================================
+# Editor / interpreter cruft
+# ============================================================
+.RData
+.Rhistory
+.Rproj.user/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+# ============================================================
+# R renv (uncomment if/when renv::init() is run)
+# ============================================================
+# renv/library/
+# renv/local/
+# renv/cellar/
+# renv/lock/
+# renv/python/
+# renv/staging/
+
+# ============================================================
+# Whitelist: Archive/ is a deliberate preservation directory.
+# Anything moved there should remain tracked regardless of the
+# extension-based ignore rules above.
+# ============================================================
+!Archive/
+!Archive/**
+
+# Heavy raw Visium dump inside Archive — keep notebooks, drop the data.
+Archive/GSM7507311_Pt1/
+
+# Archive whitelist re-enabled .ipynb_checkpoints/ inside Archive — re-exclude.
+Archive/**/.ipynb_checkpoints/

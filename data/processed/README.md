@@ -32,5 +32,4 @@ Used everywhere — do not drift:
 ## Known issues / cleanup TODO
 
 - `visium/` and `visium_flat/` hold the same data twice (~320 MB each) — kept for now because R loaders want `outs/` and Python notebooks read the flat layout. Consolidate once one loader is willing to handle both.
-- `HCC1R_clean.h5ad` at the top of this folder is an orphaned duplicate of `clean_h5ad/HCC1R_clean.h5ad`; safe to delete.
 - Only `HCC1R` and `HCC5NR` have `*_with_artifacts_hdf5/` outputs; the other five samples have not been run through `src/R/spotsweeper_artifacts.R` yet.

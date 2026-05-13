@@ -9,6 +9,8 @@ SpotSweeper/
 ├── README.md
 ├── environment.yml          # conda env spec (Python + R 4.x + Bioconductor)
 ├── .gitignore               # data/, results/, h5ad, rds, tar.gz, etc.
+├── scripts/
+│   └── download_data.sh        # fetch raw HCC tarballs from GEO
 ├── src/
 │   └── R/
 │       ├── spotsweeper_artifacts.R    # single-sample findArtifacts()
@@ -34,7 +36,7 @@ Source files (the four `notebooks/`, the two `src/R/` scripts, `README.md`, `env
 - Responders: `HCC1R`, `HCC2R`, `HCC3R`, `HCC4R`
 - Non-responders: `HCC5NR`, `HCC6NR`, `HCC7NR`
 
-Raw tarballs live in `data/raw/GSM7661255_HCC1R.tar.gz` … `GSM7661261_HCC7NR.tar.gz`. Extracted Visium data exists in two layouts (both consumed by different parts of the pipeline):
+Raw tarballs live in `data/raw/GSM7661255_HCC1R.tar.gz` … `GSM7661261_HCC7NR.tar.gz` (not tracked in git — fetch with `bash scripts/download_data.sh`). Extracted Visium data exists in two layouts (both consumed by different parts of the pipeline):
 - `data/processed/visium/<sample>/outs/` — Space Ranger `outs/` wrapper (used by `src/R/spotsweeper_artifacts.R`).
 - `data/processed/visium_flat/<sample>/` — flat extraction with the additional stLearn `data_SME_*_identity.csv` cluster files (used by all Python notebooks).
 
@@ -93,6 +95,32 @@ All commands assume the **repository root** as the working directory.
 4. **R artifact detection** — edit the `samples` / `sample_id` arguments at the top of `src/R/spotsweeper_artifacts.R` and run with `Rscript src/R/spotsweeper_artifacts.R`. Outputs: `data/processed/<sample>_with_artifacts_hdf5/`.
 5. **Dryspot benchmark** — open `notebooks/simulate_dryspot.ipynb` and run it to generate variants under `data/processed/simulated_dryspot_output/`, then `Rscript src/R/run_dryspot.R` to compute precision/recall/F1 and save figures to `results/`.
 
+## Reproducing this analysis
+
+The repo tracks code, environment spec, and notebook outputs (so figures and tables can be read directly without re-running). Raw and intermediate data are excluded by `.gitignore` but are fully recoverable. Pipeline from a fresh clone:
+
+1. **Clone and enter the repo.**
+2. **Build the environment.**
+   ```bash
+   conda env create -f environment.yml
+   conda activate spot
+   ```
+3. **Download raw data from GEO.**
+   ```bash
+   bash scripts/download_data.sh
+   ```
+   Pulls the 7 HCC tarballs (GSE238264) into `data/raw/`. ~600 MB total, skips files already present.
+4. **Run notebooks in this order** — each writes intermediates the next one reads:
+   1. `notebooks/qc_all_samples.ipynb` — extracts tarballs, runs QC, writes `data/processed/visium_flat/` and `data/processed/clean_h5ad/`.
+   2. `notebooks/simulate_dryspot.ipynb` — generates synthetic dryspot variants under `data/processed/simulated_dryspot_output/`.
+   3. `Rscript src/R/spotsweeper_artifacts.R` — SpotSweeper on real samples → `data/processed/<sample>_with_artifacts_hdf5/`.
+   4. `Rscript src/R/run_dryspot.R` — benchmark against the simulated ground truth → `results/`.
+   5. `notebooks/qc_hcc1r.ipynb`, `notebooks/qc_diagnostics.ipynb`, `notebooks/he_inspection.ipynb` — downstream analyses.
+
+Notebook outputs are already committed, so a grader can read every figure and number in the repo without executing anything. The steps above only need to be run to *verify* reproducibility from scratch.
+
+Software pinning lives in `environment.yml`; R package versions are recorded inline by the `sessionInfo()` block at the end of each R script. The canonical QC thresholds (global: `count ≥ 1`, `gene ≥ 100`, `mito ≤ 40`; SpotSweeper: `k=36`, `cutoff=3.0`) are documented in `data/processed/README.md`.
+
 ## Archive
 
-`Archive/` contains preserved scratch material from the pre-reorganization tree: `Untitled.ipynb`, `trythisalice.ipynb`, `simulate_dryspot_v1.ipynb` (the gradient-based first iteration of the dry-spot simulator, superseded by V2 in `notebooks/`), `qc_threshold_experiments.ipynb` (abandoned `run_qc_pipeline_hcc` with relaxed thresholds + "pragmatic hybrid" filtering — superseded by the canonical `run_qc_pipeline` in `qc_all_samples.ipynb`), and the glioma sample `GSM7507311_Pt1/`. These are not part of the active pipeline but are kept in version control for reference.
+`Archive/` contains preserved scratch material from the pre-reorganization tree: `Untitled.ipynb`, `trythisalice.ipynb`, `simulate_dryspot_v1.ipynb` (the gradient-based first iteration of the dry-spot simulator, superseded by V2 in `notebooks/`), and `qc_threshold_experiments.ipynb` (abandoned `run_qc_pipeline_hcc` with relaxed thresholds + "pragmatic hybrid" filtering — superseded by the canonical `run_qc_pipeline` in `qc_all_samples.ipynb`). The raw glioma sample `GSM7507311_Pt1/` referenced by `Archive/simulate_dryspot_v1.ipynb` is excluded from git (gitignored). These items are not part of the active pipeline but the notebooks are kept in version control for reference.

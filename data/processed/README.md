@@ -11,7 +11,7 @@ Samples: `HCC1R`, `HCC2R`, `HCC3R`, `HCC4R` (responders) and `HCC5NR`, `HCC6NR`,
 | `visium_flat/<sample>/` | Extracted Space Ranger output (`filtered_feature_bc_matrix/`, `filtered_feature_bc_matrix.h5`, `spatial/`). No `outs/` wrapper. | `notebooks/qc_all_samples.ipynb` (extract step from `data/raw/GSM7661*_<sample>.tar.gz`) | `notebooks/qc_*.ipynb`, `notebooks/simulate_dryspot.ipynb`, `notebooks/he_inspection.ipynb` |
 | `visium/<sample>/outs/` | Same Space Ranger output, wrapped in `outs/` to match `read10xVisium()`'s expected layout. | (mirrors `visium_flat/`) | `src/R/spotsweeper_artifacts.R` |
 | `clean_h5ad/<sample>_clean.h5ad` | Per-sample AnnData after QC: in-tissue spots only, SpotSweeper-clean (local outliers removed at `k=36`, `cutoff=3.0` on `log_total_counts`, `log_n_genes`, `pct_counts_mt`). | `notebooks/qc_all_samples.ipynb` | Downstream analysis |
-| `simulated_dryspot_output/<sample>_<severity>_<rep>/` | Synthetic dryspot ground truth. Each folder is a Visium-format dataset (`filtered_feature_bc_matrix/`, `spatial/`) plus `dryspot_ground_truth.csv` flagging degraded spots. | `notebooks/simulate_dryspot.ipynb` | `src/R/run_dryspot.R` |
+| `simulated_dryspot_output/<sample>_<severity>_<rep>/` | Synthetic dryspot ground truth. Each folder is a Visium-format dataset (`filtered_feature_bc_matrix/`, `spatial/`) plus `dryspot_ground_truth.csv` flagging degraded spots. | `notebooks/simulate_dryspot.ipynb` | `src/R/run_hangnail.R` |
 | `HCC{1R,5NR}_with_artifacts_hdf5/` | `SpatialExperiment` serialized via `saveHDF5SummarizedExperiment` (`assays.h5` + `se.rds`) — SpotSweeper `findArtifacts()` results on real samples. | `src/R/spotsweeper_artifacts.R` | R analyses via `loadHDF5SummarizedExperiment()` |
 
 ## Naming conventions

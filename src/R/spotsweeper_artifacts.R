@@ -2,11 +2,28 @@ library(SpotSweeper)
 library(SpatialExperiment)
 library(scuttle)
 library(DropletUtils)
-library(HDF5Array)  # Add this
+library(HDF5Array)
+
+args <- commandArgs(trailingOnly = TRUE)
+if (length(args) < 1) {
+  stop("Usage: Rscript src/R/spotsweeper_artifacts.R <input_dir>\n",
+       "  <input_dir> should be a Space Ranger 'outs' folder, e.g.\n",
+       "  data/processed/visium/HCC1R/outs")
+}
+input_dir <- args[1]
+
+# Sample ID derived from the parent dir name:
+# data/processed/visium/HCC1R/outs  →  HCC1R
+sample_id <- basename(dirname(input_dir))
+output_dir <- file.path("data/processed", paste0(sample_id, "_with_artifacts_hdf5"))
+
+cat("Input dir:  ", input_dir, "\n")
+cat("Sample ID:  ", sample_id, "\n")
+cat("Output dir: ", output_dir, "\n\n")
 
 spe <- read10xVisium(
-  samples = "data/processed/visium/HCC5NR/outs",
-  sample_id = "HCC5NR",
+  samples = input_dir,
+  sample_id = sample_id,
   type = "HDF5",
   data = "filtered",
   images = "lowres",
@@ -34,5 +51,5 @@ spe <- findArtifacts(spe,
 table(spe$artifact)
 
 # Save results with HDF5-aware serialization
-saveHDF5SummarizedExperiment(spe, dir = "data/processed/HCC5NR_with_artifacts_hdf5", replace = TRUE)
-cat("Done! Saved to HCC5NR_with_artifacts_hdf5/\n")
+saveHDF5SummarizedExperiment(spe, dir = output_dir, replace = TRUE)
+cat("Done! Saved to", output_dir, "\n")
